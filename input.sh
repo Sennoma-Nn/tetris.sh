@@ -2,12 +2,58 @@
 
 esc=$(printf '\033')
 
+input_pid=
+ticker_pid=
+fifo=
+
+cleanup() {
+    trap - 0 INT TERM HUP
+
+    [ -n "$input_pid" ]  && kill "$input_pid"  2> /dev/null
+    [ -n "$ticker_pid" ] && kill "$ticker_pid" 2> /dev/null
+
+    [ -n "$input_pid" ]  && wait "$input_pid"  2> /dev/null
+    [ -n "$ticker_pid" ] && wait "$ticker_pid" 2> /dev/null
+
+    exec 3<&-
+    [ -n "$fifo" ] && rm -f "$fifo"
+
+    restore_terminal
+}
+
 init_input() {
     stty -icanon -echo min 0 time 1
     printf "\033[?1049h"
     printf "\033[?25l"
-    trap "restore_terminal" EXIT
+    trap "cleanup" 0
     trap "exit 1" INT TERM HUP
+}
+
+init_fifo() {
+    fifo="${TMPDIR:-/tmp}/tetris.$$"
+    rm -f "$fifo"
+    mkfifo -m 600 "$fifo"
+}
+
+input_proc() {
+    trap - 0 INT TERM HUP
+    exec 4> "$fifo"
+
+    while :; do
+        key=$(read_key)
+        [ -n "$key" ] || continue
+        printf "K%s\n" "$key" >&4
+    done
+}
+
+gravity_proc() {
+    trap - 0 INT TERM HUP
+    exec 4> "$fifo"
+
+    while :; do
+        sleep 1
+        printf "G\n" >&4
+    done
 }
 
 restore_terminal() {
@@ -98,10 +144,10 @@ hard_drop() {
 
 rotate_ctrl_block() {
     case $ctrl_block_dir in
-        0) cw=L; ccw=R ;;
-        R) cw=0; ccw=2 ;;
-        2) cw=R; ccw=L ;;
-        L) cw=2; ccw=0 ;;
+        0) cw=R; ccw=L ;;
+        R) cw=2; ccw=0 ;;
+        2) cw=L; ccw=R ;;
+        L) cw=0; ccw=2 ;;
     esac
 
     if [ "$1" = "cw" ]; then

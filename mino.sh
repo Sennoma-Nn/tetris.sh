@@ -51,11 +51,11 @@ EOF
         case $cd_direction in
             0) cd_nx=$cd_x; cd_ny=$cd_y ;;
             R)
-                case $cd_y in
-                    +*) cd_nx="-${cd_y#+}" ;;
-                    -*) cd_nx="+${cd_y#-}" ;;
+                cd_nx=$cd_y
+                case $cd_x in
+                    +*) cd_ny="-${cd_x#+}" ;;
+                    -*) cd_ny="+${cd_x#-}" ;;
                 esac
-                cd_ny=$cd_x
                 ;;
             2)
                 case $cd_x in
@@ -69,11 +69,11 @@ EOF
                 esac
                 ;;
             L)
-                cd_nx=$cd_y
-                case $cd_x in
-                    +*) cd_ny="-${cd_x#+}" ;;
-                    -*) cd_ny="+${cd_x#-}" ;;
+                case $cd_y in
+                    +*) cd_nx="-${cd_y#+}" ;;
+                    -*) cd_nx="+${cd_y#-}" ;;
                 esac
+                cd_ny=$cd_x
                 ;;
             *) echo UNKNOWN DIRECTION: "$cd_direction" | debug_log -e; return 1 ;;
         esac

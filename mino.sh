@@ -1,4 +1,4 @@
-# shellcheck disable=SC2148,SC2034
+# shellcheck disable=SC2148,SC2034,SC2154
 
 block_type="ZSTLJOI"
 esc=$(printf '\033')
@@ -27,7 +27,7 @@ mino_info() {
 
 get_mino_info() {
     mino_info "$1" || {
-        echo "UNKNOWN BLOCK: $1" | debug_log -e
+        [ "$debug_tty" != "null" ] && echo "UNKNOWN BLOCK: $1" | debug_log -e
         return 1
     }
 
@@ -75,7 +75,7 @@ EOF
                 esac
                 cd_ny=$cd_x
                 ;;
-            *) echo UNKNOWN DIRECTION: "$cd_direction" | debug_log -e; return 1 ;;
+            *) [ "$debug_tty" != "null" ] && echo UNKNOWN DIRECTION: "$cd_direction" | debug_log -e; return 1 ;;
         esac
 
         if [ "$cd_nx" = "-0" ] || [ "$cd_nx" = "+0" ]; then

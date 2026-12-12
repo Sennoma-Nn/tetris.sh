@@ -1,6 +1,8 @@
 # shellcheck disable=SC2034,SC2154,SC2148
 
 esc=$(printf '\033')
+rd_nl=$(printf '\nx')
+rd_nl=${rd_nl%x}
 
 input_pid=
 ticker_pid=
@@ -31,13 +33,15 @@ init_input() {
 
 init_fifo() {
     fifo="${TMPDIR:-/tmp}/tetris.$$"
-    rm -f "$fifo"
     mkfifo -m 600 "$fifo"
 }
 
 input_proc() {
     trap - 0 INT TERM HUP
     exec 4> "$fifo"
+
+    printf 'RI\n' >&4
+    [ "$debug_tty" != "null" ] && printf "[READY] input ready!!!\n" | debug_log
 
     while :; do
         key=$(read_key)
@@ -50,10 +54,32 @@ gravity_proc() {
     trap - 0 INT TERM HUP
     exec 4> "$fifo"
 
+    printf 'RG\n' >&4
+    [ "$debug_tty" != "null" ] && printf "[READY] gravity ready!!!\n" | debug_log
+
     while :; do
         sleep 1
         printf "G\n" >&4
     done
+}
+
+wait_ready() {
+    rd_in=0
+    rd_tick=0
+    rd_pending=
+
+    while [ "$rd_in" -eq 0 ] || [ "$rd_tick" -eq 0 ]; do
+        IFS= read -r rd_event <&3 || return 1
+
+        case $rd_event in
+            RI) rd_in=1 ;;
+            RG) rd_tick=1 ;;
+            *)  rd_pending="${rd_pending}${rd_event}${rd_nl}" ;;
+        esac
+    done
+
+    [ "$debug_tty" != "null" ] && printf "[READY] unlink tmp fifo %s\n" "$fifo" | debug_log
+    rm -f "$fifo" && fifo=
 }
 
 restore_terminal() {
@@ -94,7 +120,7 @@ read_key() {
     if [ "$key" = "$esc" ]; then
         if read_ansi; then
             key="$esc$SEQ"
-            # printf 'read ansi: \\e%s\n\n' "$SEQ" | debug_log
+            [ "$debug_tty" != "null" ] && printf '[KEY] read ansi: \\e%s\n\n' "$SEQ" | debug_log
         else
             key=$esc
         fi

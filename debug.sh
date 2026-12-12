@@ -1,7 +1,6 @@
 #!/bin/sh
 
 debug_tty="null"
-# debug_tty="pts/17"
 
 for arg in "$@"; do
     case $arg in

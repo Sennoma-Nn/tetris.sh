@@ -43,7 +43,7 @@ draw_matrix_rows() {
     while [ "$loop_y" -le "$last" ]; do
         for loop_x in 1 2 3 4 5 6 7 8 9 10; do
             get_cell "$loop_x" "$loop_y"
-            # echo $loop_x $loop_y $cell_value | debug_log
+            [ "$debug_tty" != "null" ] && echo "[GAME]" "$loop_x" "$loop_y" "$cell_value" | debug_log
             if [ "$cell_value" = 0 ]; then
                 draw_block $((loop_x * 2)) $((loop_y * 2)) "$dot"
             else
@@ -77,14 +77,14 @@ EOF
         draw_x=$((block_x + offset_x))
         draw_y=$((block_y + offset_y))
 
-        # {
-        #     echo "draw_ctrl_block:"
-        #     printf "| block_x:\t%s,\tblock_y:\t%s\n" "$block_x" "$block_y"
-        #     printf "| offset_x:\t%s,\toffset_y:\t%s\n" "$offset_x" "$offset_y"
-        #     printf "| draw_x:\t%s,\tdraw_y:\t\t%s\n" "$draw_x" "$draw_y"
-        #     printf "| text:\t%s\n" "$text"
-        #     echo
-        # } | debug_log
+        [ "$debug_tty" != "null" ] && {
+            echo "[GAME] draw_ctrl_block:"
+            printf "| block_x:\t%s,\tblock_y:\t%s\n" "$block_x" "$block_y"
+            printf "| offset_x:\t%s,\toffset_y:\t%s\n" "$offset_x" "$offset_y"
+            printf "| draw_x:\t%s,\tdraw_y:\t\t%s\n" "$draw_x" "$draw_y"
+            printf "| text:\t%s\n" "$text"
+            echo
+        } | debug_log
 
         draw_block "$draw_x" "$draw_y" "$text"
     done

@@ -20,16 +20,16 @@ reset_ctrl() {
 
     draw_next_block
 
-    # {
-    #     echo
-    #     printf "| ctrl_block:\t\t%s\n"         "$ctrl_block"
-    #     printf "| ctrl_block_info:\t%s\n"      "$ctrl_block_info"
-    #     printf "| ctrl_block_dir:\t%s\n"       "$ctrl_block_dir"
-    #     printf "| ctrl_block_offset:\t%s\n"    "$ctrl_block_offset"
-    #     printf "| ctrl_block_x:\t\t%s\n"       "$ctrl_block_x"
-    #     printf "| ctrl_block_y:\t\t%s\n"       "$ctrl_block_y"
-    #     echo
-    # } | debug_log
+    [ "$debug_tty" != "null" ] && {
+        echo "[GAME] reset_ctrl:"
+        printf "| ctrl_block:\t\t%s\n"         "$ctrl_block"
+        printf "| ctrl_block_info:\t%s\n"      "$ctrl_block_info"
+        printf "| ctrl_block_dir:\t%s\n"       "$ctrl_block_dir"
+        printf "| ctrl_block_offset:\t%s\n"    "$ctrl_block_offset"
+        printf "| ctrl_block_x:\t\t%s\n"       "$ctrl_block_x"
+        printf "| ctrl_block_y:\t\t%s\n"       "$ctrl_block_y"
+        echo
+    } | debug_log
 }
 
 update_ctrl_block_y() {
